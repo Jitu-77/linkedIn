@@ -1,16 +1,19 @@
 package com.jitu.linkedIn.postService.controller;
 
+import com.jitu.linkedIn.postService.auth.AuthContextHolder;
 import com.jitu.linkedIn.postService.dto.PostCreateRequestDto;
 import com.jitu.linkedIn.postService.dto.PostDto;
 import com.jitu.linkedIn.postService.service.PostService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/core")
 @RequiredArgsConstructor
@@ -27,6 +30,8 @@ public class PostController {
 
     @GetMapping("/{postId}")
     public ResponseEntity<PostDto> getPost(@PathVariable Long postId) {
+        Long userId = AuthContextHolder.getCurrentUserId();
+        log.info("USERID IN CONTROLLER:{}",userId);
         PostDto postDto = postService.getPostById(postId);
         return ResponseEntity.ok(postDto);
     }
