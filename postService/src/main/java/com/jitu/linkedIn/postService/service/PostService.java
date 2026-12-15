@@ -6,11 +6,13 @@ import com.jitu.linkedIn.postService.dto.PersonDto;
 import com.jitu.linkedIn.postService.dto.PostCreateRequestDto;
 import com.jitu.linkedIn.postService.dto.PostDto;
 import com.jitu.linkedIn.postService.entity.Post;
+import com.jitu.linkedIn.postService.event.PostCreated;
 import com.jitu.linkedIn.postService.exception.ResourceNotFoundException;
 import com.jitu.linkedIn.postService.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,20 +26,35 @@ public class PostService {
     private final PostRepository postRepository;
     private final ModelMapper modelMapper;
     private final ConnectionsServiceClient connectionsServiceClient;
+    private final KafkaTemplate<Long, PostCreated> postCreatedKafkaTemplate;
 
     public PostDto createPost(PostCreateRequestDto postCreateRequestDto, Long userId) {
         log.info("Creating post for user with id: {}", userId);
         Post post = modelMapper.map(postCreateRequestDto, Post.class);
         post.setUserId(userId);
         post = postRepository.save(post);
+        // Find 1st degree conn and sent details ----------
+        List<PersonDto> personDtoList = connectionsServiceClient.getFirstDegreeConnections(userId);
+        log.info("personDtoList:{}",personDtoList);
+
+        for(PersonDto person: personDtoList) { // send notification to each connection
+            PostCreated postCreated = PostCreated.builder()
+                    .postId(post.getId())
+                    .content(post.getContent())
+                    .userId(person.getUserId())
+                    .ownerUserId(userId)
+                    .build();
+            log.info("SENDING NOTIFICATION post_created_topic: {},:{}",person,postCreated);
+            postCreatedKafkaTemplate.send("post_created_topic", postCreated);
+        }
+        //--------------------------------------------
         return modelMapper.map(post, PostDto.class);
     }
     public PostDto getPostById(Long postId) {
         log.info("Getting the post with ID: {}", postId);
         Long userId = AuthContextHolder.getCurrentUserId();
         log.info("USERID IN SERVICE:{}",userId);
-        List<PersonDto> personDtoList = connectionsServiceClient.getFirstDegreeConnections(userId);
-        log.info("personDtoList:{}",personDtoList);
+
         Post post = postRepository.findById(postId).orElseThrow(() -> new ResourceNotFoundException("Post not found " +
                 "with ID: "+postId));
         return modelMapper.map(post, PostDto.class);

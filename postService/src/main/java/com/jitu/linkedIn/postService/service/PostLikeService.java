@@ -1,6 +1,10 @@
 package com.jitu.linkedIn.postService.service;
 
+import com.jitu.linkedIn.postService.auth.AuthContextHolder;
+import com.jitu.linkedIn.postService.entity.Post;
 import com.jitu.linkedIn.postService.entity.PostLike;
+import com.jitu.linkedIn.postService.event.PostCreated;
+import com.jitu.linkedIn.postService.event.PostLiked;
 import com.jitu.linkedIn.postService.exception.BadRequestException;
 import com.jitu.linkedIn.postService.exception.ResourceNotFoundException;
 import com.jitu.linkedIn.postService.repository.PostLikeRepository;
@@ -8,6 +12,7 @@ import com.jitu.linkedIn.postService.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,14 +25,14 @@ public class PostLikeService {
     private final PostLikeRepository postLikeRepository;
     private final PostRepository postRepository;
     private final ModelMapper modelMapper;
-
+    private final KafkaTemplate<Long, PostLiked> postLikedKafkaTemplate;
 
     @Transactional
     public void likePost(Long postId) {
-        Long userId = 1L;
+        Long userId = AuthContextHolder.getCurrentUserId();
         log.info("User with ID: {} liking the post with ID: {}", userId, postId);
 
-        postRepository.findById(postId).orElseThrow(()
+        Post post = postRepository.findById(postId).orElseThrow(()
                 -> new ResourceNotFoundException("Post not found with ID: "+postId));
 
         boolean hasAlreadyLiked = postLikeRepository.existsByUserIdAndPostId(userId, postId);
@@ -39,12 +44,19 @@ public class PostLikeService {
         postLikeRepository.save(postLike);
 
 //        TODO: send notification to the owner of the post
+        PostLiked postLiked = PostLiked.builder()
+                .postId(postId)
+                .likedByUserId(userId)
+                .ownerUserId(post.getUserId())
+                .build();
+        log.info("SENDING NOTIFICATION post_liked_topic: {},:{}",post,postLiked);
+        postLikedKafkaTemplate.send("post_liked_topic", postLiked);
 
     }
 
     @Transactional
     public void unlikePost(Long postId) {
-        Long userId = 1L;
+        Long userId = AuthContextHolder.getCurrentUserId();
         log.info("User with ID: {} unliking the post with ID: {}", userId, postId);
 
         postRepository.findById(postId).orElseThrow(()

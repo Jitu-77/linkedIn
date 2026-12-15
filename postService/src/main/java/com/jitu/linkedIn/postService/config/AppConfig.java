@@ -1,4 +1,4 @@
-package com.jitu.linkedIn.postService.contfig;
+package com.jitu.linkedIn.postService.config;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
