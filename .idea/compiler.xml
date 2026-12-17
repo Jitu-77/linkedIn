@@ -10,13 +10,14 @@
         <module name="DiscoverServer" />
         <module name="APIGateway" />
       </profile>
-      <profile name="Annotation profile for userService" enabled="true">
+      <profile name="Annotation profile for uploader-service" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
         </processorPath>
+        <module name="uploader-service" />
         <module name="postService" />
         <module name="ConnectionsService" />
         <module name="notification-service" />
@@ -31,6 +32,7 @@
       <module name="DiscoverServer" options="-parameters" />
       <module name="notification-service" options="-parameters" />
       <module name="postService" options="-parameters" />
+      <module name="uploader-service" options="-parameters" />
       <module name="userService" options="-parameters" />
     </option>
   </component>
