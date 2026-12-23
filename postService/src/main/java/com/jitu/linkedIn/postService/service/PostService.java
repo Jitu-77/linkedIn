@@ -36,11 +36,20 @@ public class PostService {
         Long userId = AuthContextHolder.getCurrentUserId();
         log.info("Creating post for user with id: {}", userId);
 
-        ResponseEntity<String> imageUrl = uploaderServiceClient.uploadFile(file);
+//        ResponseEntity<String> imageUrl = uploaderServiceClient.uploadFile(file);
 
         Post post = modelMapper.map(postCreateRequestDto, Post.class);
+        log.info("Creating post : {}", post.toString());
         post.setUserId(userId);
-        post.setImageUrl(imageUrl.getBody());
+//        post.setImageUrl(imageUrl.getBody());
+        // Upload only if a file exists
+        if (file != null && !file.isEmpty()) {
+            log.info("to uploader service");
+            ResponseEntity<String> imageUrl =
+                    uploaderServiceClient.uploadFile(file);
+            log.info("uploader service response:{}",imageUrl.getBody());
+            post.setImageUrl(imageUrl.getBody());
+        }
         post = postRepository.save(post);
         // Find 1st degree conn and sent details ----------
         List<PersonDto> personDtoList = connectionsServiceClient.getFirstDegreeConnections(userId);

@@ -14,7 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 @Slf4j
 @RestController
 @RequestMapping("/core")
@@ -24,15 +25,31 @@ public class PostController {
 
 //    @PostMapping
 //    public ResponseEntity<PostDto> createPost(@RequestBody PostCreateRequestDto postCreateRequestDto) {
+//    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+//    public ResponseEntity<PostDto> createPost(
+//            @RequestPart("post") PostCreateRequestDto postCreateRequestDto,
+//            @RequestPart(value = "file", required = false) MultipartFile file
+//    ) {
+//        PostDto postDto = postService.createPost(postCreateRequestDto,file);
+//        return new ResponseEntity<>(postDto, HttpStatus.CREATED);
+//    }
+
+
+    private final ObjectMapper objectMapper;
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<PostDto> createPost(
-            @RequestPart("post") PostCreateRequestDto postCreateRequestDto,
-            @RequestPart("file") MultipartFile file
-    ) {
-        PostDto postDto = postService.createPost(postCreateRequestDto,file);
+            @RequestPart("post") String postJson,
+            @RequestPart(value = "file", required = false) MultipartFile file
+    ) throws JsonProcessingException {
+
+        PostCreateRequestDto postCreateRequestDto =
+                objectMapper.readValue(postJson, PostCreateRequestDto.class);
+
+        PostDto postDto = postService.createPost(postCreateRequestDto, file);
+
         return new ResponseEntity<>(postDto, HttpStatus.CREATED);
     }
-
 
     @GetMapping("/{postId}")
     public ResponseEntity<PostDto> getPost(@PathVariable Long postId) {
