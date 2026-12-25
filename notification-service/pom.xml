@@ -11,7 +11,7 @@
 	<groupId>com.jitu.linkedIn</groupId>
 	<artifactId>notification-service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
+	<name>notification-service</name>
 	<description/>
 	<url/>
 	<licenses>
@@ -163,7 +163,7 @@
 					<!--						<image>amazoncorretto:25-al2023-headless</image>-->
 					<!--					</from>-->
 					<to>
-						<image>docker.io/jyotirmoy77/linkedin-app-notification-service:${project.version}</image>
+						<image>docker.io/jyotirmoy77/linkedin-app-${project.name}:${project.version}</image>
 						<tags>
 							<tag>latest</tag>
 						</tags>

@@ -11,7 +11,7 @@
 	<groupId>com.jitu.linkedIn</groupId>
 	<artifactId>postService</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
+	<name>post-service</name>
 	<description/>
 	<url/>
 	<licenses>
@@ -175,7 +175,7 @@
 					<!--						<image>amazoncorretto:25-al2023-headless</image>-->
 					<!--					</from>-->
 					<to>
-						<image>docker.io/jyotirmoy77/linkedin-app-post-service:${project.version}</image>
+						<image>docker.io/jyotirmoy77/linkedin-app-${project.name}:${project.version}</image>
 						<tags>
 							<tag>latest</tag>
 						</tags>

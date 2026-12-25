@@ -15,7 +15,7 @@
 	<groupId>com.jitu.linkedIn</groupId>
 	<artifactId>APIGateway</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-
+	<name>api-gateway</name>
 	<properties>
 		<java.version>25</java.version>
 		<spring-cloud.version>2026.0.0</spring-cloud.version>
@@ -164,7 +164,7 @@
 <!--						<image>amazoncorretto:25-al2023-headless</image>-->
 <!--					</from>-->
 					<to>
-						<image>docker.io/jyotirmoy77/linkedin-app-api-gateway:${project.version}</image>
+						<image>docker.io/jyotirmoy77/linkedin-app-${project.name}:${project.version}</image>
 						<tags>
 							<tag>latest</tag>
 						</tags>
